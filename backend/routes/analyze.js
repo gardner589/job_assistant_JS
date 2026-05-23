@@ -3,6 +3,7 @@ const { analyzeApplication } = require('../services/claude');
 const Resume = require('../models/Resume');
 const JobPosting = require('../models/JobPosting');
 const Application = require('../models/Application');
+const logger = require('../logger');
 
 const router = express.Router();
 
@@ -37,7 +38,9 @@ router.post('/', async (req, res) => {
 
     res.status(201).json(application);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    const detail = err.response?.data || err.message;
+    logger.error('Analysis failed', { detail });
+    res.status(500).json({ error: err.message, detail });
   }
 });
 

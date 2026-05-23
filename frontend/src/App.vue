@@ -9,6 +9,7 @@
         <router-link to="/resumes">📄 Resumes</router-link>
         <router-link to="/analyze">🔍 Analyze Job</router-link>
         <router-link to="/applications">📋 Applications</router-link>
+        <router-link to="/logs">🔎 Logs</router-link>
       </nav>
     </aside>
     <main class="main">

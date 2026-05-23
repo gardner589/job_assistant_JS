@@ -7,6 +7,7 @@ const routes = [
   { path: '/analyze', component: () => import('../views/AnalyzeView.vue') },
   { path: '/applications', component: () => import('../views/ApplicationsView.vue') },
   { path: '/applications/:id', component: () => import('../views/ApplicationDetailView.vue') },
+  { path: '/logs', component: () => import('../views/LogsView.vue') },
 ];
 
 export default createRouter({
