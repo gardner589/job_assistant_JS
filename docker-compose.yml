@@ -7,7 +7,8 @@ services:
       - "3001:3001"
     environment:
       - MONGO_URI=mongodb://mongodb:27017/job-assistant
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - LM_STUDIO_URL=http://host.docker.internal:1234
+      - LM_MODEL=lmstudio-community/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf
       - PORT=3001
       - NODE_ENV=development
     depends_on:

@@ -1,6 +1,7 @@
-const Anthropic = require('@anthropic-ai/sdk');
+const axios = require('axios');
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const LM_STUDIO_URL = process.env.LM_STUDIO_URL || 'http://host.docker.internal:1234';
+const LM_MODEL = process.env.LM_MODEL || 'lmstudio-community/Qwen3.5-9B-GGUF/Qwen3.5-9B-Q4_K_M.gguf';
 
 const SYSTEM_PROMPT = `You are an expert job application assistant. When given a resume and job posting, you analyze them and return a JSON object with these exact fields:
 - tailoredResume: The resume rewritten to highlight experience most relevant to this job, preserving all factual details
@@ -13,19 +14,19 @@ const SYSTEM_PROMPT = `You are an expert job application assistant. When given a
 Return ONLY valid JSON with no markdown code fences or extra text.`;
 
 async function analyzeApplication(resumeContent, jobContent) {
-  const message = await client.messages.create({
-    model: 'claude-haiku-4-5-20251001',
-    max_tokens: 4096,
-    system: SYSTEM_PROMPT,
+  const response = await axios.post(`${LM_STUDIO_URL}/v1/chat/completions`, {
+    model: LM_MODEL,
     messages: [
-      {
-        role: 'user',
-        content: `RESUME:\n${resumeContent}\n\nJOB POSTING:\n${jobContent}`,
-      },
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: `RESUME:\n${resumeContent}\n\nJOB POSTING:\n${jobContent}` },
     ],
+    max_tokens: 4096,
+    temperature: 0.3,
   });
 
-  const text = message.content[0].text.trim();
+  let text = response.data.choices[0].message.content.trim();
+  // Strip markdown code fences that some models add despite instructions
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   return JSON.parse(text);
 }
 
